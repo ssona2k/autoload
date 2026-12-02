@@ -1,0 +1,68 @@
+---
+# Single source of truth for every configurable value.
+# The Go CLI reads nothing from here and hardcodes none of it.
+
+# --- common ---------------------------------------------------------------
+timezone: Europe/Helsinki
+base_packages:
+  - ca-certificates
+  - curl
+  - unzip
+
+# --- users ----------------------------------------------------------------
+# System user that owns the dashboard files (no login shell, no home login).
+dashboard_user: dashboard
+dashboard_group: dashboard
+
+# --- webserver ------------------------------------------------------------
+http_port: 80
+server_name: "_"            # "_" = catch-all; set a hostname if you have one
+
+# --- dashboard (Homer) ----------------------------------------------------
+homer_version: v26.11.4
+homer_checksum: "sha256:2ab0519b1ce8b4cee874404699927d2784951ced31b1c147f9aae3ab34ef2db2"
+homer_url: "https://github.com/homer-dashboard/homer/releases/download/{{ homer_version }}/homer.zip"
+homer_base_dir: /opt/homer
+homer_release_dir: "{{ homer_base_dir }}/{{ homer_version }}"
+homer_web_root: "{{ homer_base_dir }}/current"   # symlink -> active release
+
+dashboard_title: "Server dashboard"
+dashboard_subtitle: "Provisioned with Ansible"
+dashboard_theme: default
+
+dashboard_links:
+  - name: "Course"
+    icon: "fas fa-graduation-cap"
+    url: "https://terokarvinen.com/"
+  - name: "Source"
+    icon: "fab fa-github"
+    url: "https://github.com/"
+
+dashboard_services:
+  - name: "Infrastructure"
+    icon: "fas fa-server"
+    items:
+      - name: "Health check"
+        icon: "fas fa-heart-pulse"
+        subtitle: "nginx /healthz endpoint"
+        tag: "nginx"
+        url: "/healthz"
+  - name: "Docs"
+    icon: "fas fa-book"
+    items:
+      - name: "Ansible"
+        icon: "fas fa-gears"
+        subtitle: "Configuration management"
+        tag: "docs"
+        url: "https://docs.ansible.com/"
+      - name: "Homer"
+        icon: "fas fa-house"
+        subtitle: "This dashboard"
+        tag: "docs"
+        url: "https://github.com/homer-dashboard/homer"
+
+# --- firewall (ufw) -------------------------------------------------------
+ssh_port: 22
+firewall_allowed_tcp_ports:
+  - "{{ ssh_port }}"
+  - "{{ http_port }}"

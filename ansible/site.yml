@@ -1,0 +1,34 @@
+---
+- name: Bootstrap dashboard server
+  hosts: dashboard
+  become: true
+
+  pre_tasks:
+    - name: Load OS-specific variables
+      ansible.builtin.include_vars: "{{ ansible_facts['os_family'] }}.yml"
+
+    - name: Check that the target is supported
+      ansible.builtin.assert:
+        that: ansible_facts['os_family'] == "Debian"
+        fail_msg: "Only Debian is supported (got {{ ansible_facts['os_family'] }})"
+        quiet: true
+
+  roles:
+    - common
+    - webserver
+    - dashboard
+    - firewall
+
+  post_tasks:
+    - name: Check that the dashboard answers over HTTP
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ http_port }}/"
+        status_code: 200
+      register: dashboard_http
+      retries: 5
+      delay: 2
+      until: dashboard_http.status == 200
+
+    - name: Show dashboard address
+      ansible.builtin.debug:
+        msg: "Dashboard ready at http://{{ ansible_facts['default_ipv4']['address'] | default('127.0.0.1') }}:{{ http_port }}/"

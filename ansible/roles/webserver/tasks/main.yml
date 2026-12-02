@@ -1,0 +1,33 @@
+---
+- name: Install nginx
+  ansible.builtin.apt:
+    name: "{{ nginx_package }}"
+    state: present
+
+- name: Template dashboard site config
+  ansible.builtin.template:
+    src: dashboard.conf.j2
+    dest: "{{ nginx_sites_available }}/dashboard.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Enable dashboard site
+  ansible.builtin.file:
+    src: "{{ nginx_sites_available }}/dashboard.conf"
+    dest: "{{ nginx_sites_enabled }}/dashboard.conf"
+    state: link
+  notify: Reload nginx
+
+- name: Disable default site
+  ansible.builtin.file:
+    path: "{{ nginx_sites_enabled }}/default"
+    state: absent
+  notify: Reload nginx
+
+- name: Start and enable nginx
+  ansible.builtin.service:
+    name: "{{ nginx_service }}"
+    state: started
+    enabled: true

@@ -1,0 +1,9 @@
+---
+# OS-specific values, loaded in site.yml via ansible_os_family.
+# Add vars/<OS>.yml (e.g. RedHat.yml) to support another family.
+nginx_package: nginx
+nginx_service: nginx
+nginx_sites_available: /etc/nginx/sites-available
+nginx_sites_enabled: /etc/nginx/sites-enabled
+web_group: www-data
+ufw_package: ufw

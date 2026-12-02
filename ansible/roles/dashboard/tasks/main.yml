@@ -1,0 +1,39 @@
+---
+- name: Create Homer release directory
+  ansible.builtin.file:
+    path: "{{ homer_release_dir }}"
+    state: directory
+    owner: "{{ dashboard_user }}"
+    group: "{{ web_group }}"
+    mode: "0755"
+
+- name: Download Homer release
+  ansible.builtin.get_url:
+    url: "{{ homer_url }}"
+    dest: "{{ homer_base_dir }}/homer-{{ homer_version }}.zip"
+    checksum: "{{ homer_checksum }}"
+    mode: "0644"
+
+- name: Unpack Homer release
+  ansible.builtin.unarchive:
+    src: "{{ homer_base_dir }}/homer-{{ homer_version }}.zip"
+    dest: "{{ homer_release_dir }}"
+    remote_src: true
+    owner: "{{ dashboard_user }}"
+    group: "{{ web_group }}"
+    creates: "{{ homer_release_dir }}/index.html"
+
+- name: Point web root at the active release
+  ansible.builtin.file:
+    src: "{{ homer_release_dir }}"
+    dest: "{{ homer_web_root }}"
+    state: link
+    force: true
+
+- name: Template dashboard config
+  ansible.builtin.template:
+    src: config.yml.j2
+    dest: "{{ homer_release_dir }}/assets/config.yml"
+    owner: "{{ dashboard_user }}"
+    group: "{{ web_group }}"
+    mode: "0644"

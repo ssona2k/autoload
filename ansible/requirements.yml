@@ -1,0 +1,4 @@
+---
+# Bundled with the full "ansible" package (apt/brew); needed only with bare ansible-core.
+collections:
+  - name: community.general

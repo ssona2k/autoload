@@ -1,0 +1,19 @@
+---
+- name: Install ufw
+  ansible.builtin.apt:
+    name: "{{ ufw_package }}"
+    state: present
+
+# Allow rules go in before the firewall is switched on, so SSH never drops.
+- name: Allow required TCP ports
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ firewall_allowed_tcp_ports }}"
+
+- name: Deny other incoming traffic and enable ufw
+  community.general.ufw:
+    state: enabled
+    policy: deny
+    direction: incoming

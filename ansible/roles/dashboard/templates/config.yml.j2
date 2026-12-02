@@ -1,0 +1,17 @@
+# {{ ansible_managed }}
+{{ {
+  'title': dashboard_title,
+  'subtitle': dashboard_subtitle,
+  'logo': 'logo.png',
+  'header': true,
+  'footer': false,
+  'theme': dashboard_theme,
+  'message': {
+    'style': 'is-dark',
+    'title': ansible_facts['hostname'],
+    'icon': 'fab fa-debian',
+    'content': ansible_facts['distribution'] ~ ' ' ~ ansible_facts['distribution_version'] ~ ' · nginx on port ' ~ http_port ~ ' · Homer ' ~ homer_version,
+  },
+  'links': dashboard_links,
+  'services': dashboard_services,
+} | to_nice_yaml(indent=2, sort_keys=false) }}

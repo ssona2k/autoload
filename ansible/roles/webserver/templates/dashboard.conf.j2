@@ -1,0 +1,24 @@
+# {{ ansible_managed }}
+server {
+    listen {{ http_port }} default_server;
+    listen [::]:{{ http_port }} default_server;
+    server_name {{ server_name }};
+
+    root {{ homer_web_root }};
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Homer reads its config at runtime; never serve a stale copy.
+    location = /assets/config.yml {
+        add_header Cache-Control "no-store";
+    }
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+}
