@@ -9,6 +9,24 @@ proves idempotency (`changed=0`).
 binary; every value (ports, packages, versions, dashboard content) lives in
 [`ansible/group_vars/all.yml`](ansible/group_vars/all.yml).
 
+## Prerequisites
+
+Before running the project using the instructions below, make sure Go and Make are installed.
+
+On Debian, install the required packages:
+
+```bash
+sudo apt-get update
+sudo apt-get -y install golang-go make
+```
+
+Verify that both are installed:
+
+```bash
+go version
+make --version
+```
+
 ## Run it on a Debian machine
 
 ```bash
