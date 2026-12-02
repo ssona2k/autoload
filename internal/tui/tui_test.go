@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -83,5 +84,41 @@ func TestViewFlow(t *testing.T) {
 		if !strings.Contains(final, want) {
 			t.Errorf("final view missing %q", want)
 		}
+	}
+}
+
+func TestFailedTaskAlwaysShown(t *testing.T) {
+	_, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var m tea.Model = model{cancel: cancel, spin: spinner.New(), started: time.Now()}
+	var out strings.Builder
+	for i := 0; i < 12; i++ {
+		fmt.Fprintf(&out, "TASK [common : Changed %d] ***\nchanged: [localhost]\n", i)
+	}
+	out.WriteString("RUNNING HANDLER [webserver : Reload nginx] ***\n")
+	out.WriteString(`fatal: [localhost]: FAILED! => {"changed": false, "msg": "Unable to reload service nginx"}` + "\n")
+	m = feedRun(m, 1, out.String())
+	m = send(m, app.RunDoneMsg{N: 1, Err: fmt.Errorf("boom")}, app.DoneMsg{Result: app.Result{Err: fmt.Errorf("boom")}})
+	v := m.View()
+	for _, want := range []string{"Reload nginx", "Unable to reload service nginx", "and 4 more changed"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("view missing %q:\n%s", want, v)
+		}
+	}
+}
+
+func TestInstallFailureShowsAptOutput(t *testing.T) {
+	_, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var m tea.Model = model{cancel: cancel, spin: spinner.New(), started: time.Now()}
+	err := fmt.Errorf("installing Ansible (apt-get update): exit status 100")
+	m = send(m,
+		app.InstallStartMsg{Method: "apt"},
+		app.InstallLineMsg{Line: "E: The repository 'cdrom://[Debian GNU/Linux 13] trixie Release' does not have a Release file."},
+		app.InstallDoneMsg{Err: err},
+		app.DoneMsg{Result: app.Result{Err: err}},
+	)
+	if v := m.View(); !strings.Contains(v, "E: The repository 'cdrom://") {
+		t.Errorf("apt error not shown:\n%s", v)
 	}
 }

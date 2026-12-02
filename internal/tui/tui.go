@@ -82,6 +82,8 @@ type model struct {
 	installing   bool
 	installVia   string
 	installLine  string
+	installTail  []string
+	installErr   error
 	installStart time.Time
 	installTook  time.Duration
 
@@ -123,9 +125,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case app.InstallLineMsg:
 		if s := strings.TrimSpace(msg.Line); s != "" {
 			m.installLine = s
+			m.installTail = append(m.installTail, s)
+			if len(m.installTail) > 10 {
+				m.installTail = m.installTail[len(m.installTail)-10:]
+			}
 		}
 	case app.InstallDoneMsg:
-		m.installing, m.installTook = false, msg.Took
+		m.installing, m.installTook, m.installErr = false, msg.Took, msg.Err
 	case app.AnsibleMsg:
 		m.ansible, m.installed = msg.Version, msg.Installed
 	case app.WorkdirMsg:
@@ -321,14 +327,19 @@ func (m model) summary(r *runView, width int) []string {
 		sDim.Render(fmt.Sprintf("%d tasks ·", total)), changedS, sDim.Render("·"), failedS,
 		sDim.Render("· "+dur(r.took)))}
 
-	notable := r.state.Filter(runner.Changed, runner.Failed)
-	roleW := roleWidth(notable)
+	// Failed tasks are always listed (with their error); changed ones are capped.
+	failedTasks := r.state.Filter(runner.Failed)
+	changedTasks := r.state.Filter(runner.Changed)
+	roleW := roleWidth(append(append([]*runner.Task{}, failedTasks...), changedTasks...))
 	const show = 8
-	for i, t := range notable {
+	for i, t := range changedTasks {
 		if i == show {
-			lines = append(lines, sFaint.Render(fmt.Sprintf("     … and %d more", len(notable)-show)))
+			lines = append(lines, sFaint.Render(fmt.Sprintf("     … and %d more changed", len(changedTasks)-show)))
 			break
 		}
+		lines = append(lines, m.taskLines(t, roleW, width)...)
+	}
+	for _, t := range failedTasks {
 		lines = append(lines, m.taskLines(t, roleW, width)...)
 	}
 	if r.err != nil && failed == 0 {
@@ -373,6 +384,14 @@ func (m model) footer(width int) []string {
 	}
 	for _, l := range strings.Split(box, "\n") {
 		out = append(out, " "+l)
+	}
+	if m.installErr != nil {
+		wrap := lipgloss.NewStyle().Width(max(width-4, 20))
+		for _, l := range m.installTail {
+			for _, w := range strings.Split(wrap.Render(l), "\n") {
+				out = append(out, "   "+sFaint.Render(strings.TrimRight(w, " ")))
+			}
+		}
 	}
 
 	if len(m.runs) > 0 {
