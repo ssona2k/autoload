@@ -48,6 +48,21 @@ nano ansible/group_vars/all.yml     # e.g. dashboard_title
 ./bootstrap --dir ./ansible         # run 1: only "Template dashboard config" changes
 ```
 
+## Project structure
+
+- `ansible/` – Ansible playbook, inventory, variables and roles.
+- `ansible/roles/common/` – Common server configuration.
+- `ansible/roles/firewall/` – Firewall configuration.
+- `ansible/roles/webserver/` – Web server configuration.
+- `ansible/roles/dashboard/` – Dashboard deployment and configuration.
+- `cmd/bootstrap/` – CLI entry point.
+- `internal/` – Internal Go packages.
+- `Makefile` – Build and development commands.
+- `Vagrantfile` – Virtual machine configuration.
+
+Centralized configuration variables are stored in `ansible/group_vars/all.yml`.
+
+
 ## Develop
 
 ```bash
