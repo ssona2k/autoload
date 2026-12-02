@@ -73,6 +73,7 @@ nano ansible/group_vars/all.yml     # e.g. dashboard_title
 - `ansible/roles/firewall/` – Firewall configuration.
 - `ansible/roles/webserver/` – Web server configuration.
 - `ansible/roles/dashboard/` – Dashboard deployment and configuration.
+- `ansible/roles/monitoring/` – Glances system stats API (CPU, RAM, swap, load) for the dashboard's System card.
 - `cmd/bootstrap/` – CLI entry point.
 - `internal/` – Internal Go packages.
 - `Makefile` – Build and development commands.

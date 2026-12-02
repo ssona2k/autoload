@@ -29,6 +29,7 @@ homer_web_root: "{{ homer_base_dir }}/current"   # symlink -> active release
 dashboard_title: "Server dashboard"
 dashboard_subtitle: "Provisioned with Ansible"
 dashboard_theme: default
+dashboard_refresh_ms: 5000   # how often live cards (System) refresh
 
 dashboard_links:
   - name: "Course"
@@ -42,6 +43,11 @@ dashboard_services:
   - name: "Infrastructure"
     icon: "fas fa-server"
     items:
+      - name: "System"
+        icon: "fas fa-microchip"
+        type: "Glances"               # live card, data from the Glances API
+        endpoint: "{{ glances_path }}"
+        stats: "{{ glances_stats }}"
       - name: "Health check"
         icon: "fas fa-heart-pulse"
         subtitle: "nginx /healthz endpoint"
@@ -60,6 +66,13 @@ dashboard_services:
         subtitle: "This dashboard"
         tag: "docs"
         url: "https://github.com/homer-dashboard/homer"
+
+# --- monitoring (Glances) -------------------------------------------------
+# Glances serves system stats as a JSON API on localhost only; nginx exposes
+# it at glances_path on the dashboard's own port (no extra firewall port).
+glances_port: 61208
+glances_path: /glances
+glances_stats: [load, cpu, mem, swap]   # what the Homer card shows
 
 # --- firewall (ufw) -------------------------------------------------------
 ssh_port: 22

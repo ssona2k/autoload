@@ -7,3 +7,9 @@ nginx_sites_available: /etc/nginx/sites-available
 nginx_sites_enabled: /etc/nginx/sites-enabled
 web_group: www-data
 ufw_package: ufw
+# Debian's glances needs these for its web API (-w); it ships no web UI.
+glances_packages:
+  - glances
+  - python3-uvicorn
+  - python3-jinja2
+glances_service: glances

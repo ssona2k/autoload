@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+[Service]
+ExecStart=
+ExecStart=/usr/bin/glances -w --disable-webui -B 127.0.0.1 -p {{ glances_port }}
+Restart=on-failure

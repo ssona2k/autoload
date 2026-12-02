@@ -16,6 +16,13 @@ server {
         add_header Cache-Control "no-store";
     }
 
+    # Glances system stats API (bound to localhost), same origin as Homer.
+    location {{ glances_path }}/ {
+        proxy_pass http://127.0.0.1:{{ glances_port }}/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
     location = /healthz {
         access_log off;
         default_type text/plain;

@@ -17,6 +17,7 @@
     - common
     - webserver
     - dashboard
+    - monitoring
     - firewall
 
   post_tasks:
@@ -28,6 +29,15 @@
       retries: 5
       delay: 2
       until: dashboard_http.status == 200
+
+    - name: Check that system stats are served through nginx
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ http_port }}{{ glances_path }}/api/4/quicklook"
+        status_code: 200
+      register: glances_http
+      retries: 10
+      delay: 3
+      until: glances_http.status == 200
 
     - name: Show dashboard address
       ansible.builtin.debug:
