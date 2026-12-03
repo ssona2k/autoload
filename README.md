@@ -9,6 +9,9 @@ proves idempotency (`changed=0`).
 binary; every value (ports, packages, versions, dashboard content) lives in
 [`ansible/group_vars/all.yml`](ansible/group_vars/all.yml).
 
+<img width="1274" height="681" alt="Screenshot 2026-12-03 at 9 41 14" src="https://github.com/user-attachments/assets/9cf6191a-275e-469a-8720-7a56a7f82fc8" />
+
+
 ## Prerequisites
 
 Before running the project using the instructions below, make sure Go and Make are installed.
