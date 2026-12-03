@@ -64,9 +64,9 @@ Exit codes: `0` ok · `1` failed · `2` not idempotent · `130` aborted.
 ## Demo: change one variable
 
 ```bash
-./bootstrap --extract ./ansible
+./bootstrap-linux-arm64 --extract ./ansible
 nano ansible/group_vars/all.yml     # e.g. dashboard_title
-./bootstrap --dir ./ansible         # run 1: only "Template dashboard config" changes
+./bootstrap-linux-arm64 --dir ./ansible         # run 1: only "Template dashboard config" changes
 ```
 
 ## Project structure
