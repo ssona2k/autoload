@@ -35,7 +35,7 @@ make --version
 ```bash
 make dist                                   # builds dist/bootstrap-<os>-<arch>
 scp dist/bootstrap-linux-arm64 user@vm:     # arm64 for UTM on Apple Silicon
-ssh user@vm ./bootstrap-linux-arm64         # asks for sudo, then does everything
+ssh -t user@vm ./bootstrap-linux-arm64         # asks for sudo, then does everything
 ```
 
 What happens:
